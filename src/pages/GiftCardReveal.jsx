@@ -324,17 +324,21 @@ function ReversoTarjetaLumiere({ giftCard }) {
           </h3>
         )}
 
-        {/* Mensaje con líneas laterales */}
+{/* Mensaje con líneas laterales (adaptable hasta 3 líneas sin cortar) */}
         {giftCard.mensaje && (
-          <div className="flex items-center justify-center gap-2.5 w-full max-w-[215px] sm:max-w-[295px] mt-1 sm:mt-1.5">
-            <span className="h-[1px] flex-1 bg-[#B88A72]/65" />
+          <div className="flex items-center justify-center gap-2 sm:gap-2.5 w-full max-w-[240px] sm:max-w-[340px] mt-1 sm:mt-1.5">
+            <span className="h-[1px] w-5 sm:w-8 shrink-0 bg-[#B88A72]/65" />
             <p
               style={{ fontFamily: "'Playfair Display', serif" }}
-              className="italic text-[10px] sm:text-[13.5px] text-[#3B2019] truncate max-w-[140px] sm:max-w-[200px] leading-tight"
+              className={`italic text-[#3B2019] text-center line-clamp-3 break-words max-w-[180px] sm:max-w-[255px] ${
+                giftCard.mensaje.length > 38
+                  ? 'text-[9px] sm:text-[11.5px] leading-[1.22]'
+                  : 'text-[10px] sm:text-[13.5px] leading-tight'
+              }`}
             >
               “{giftCard.mensaje}”
             </p>
-            <span className="h-[1px] flex-1 bg-[#B88A72]/65" />
+            <span className="h-[1px] w-5 sm:w-8 shrink-0 bg-[#B88A72]/65" />
           </div>
         )}
       </div>
