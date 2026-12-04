@@ -1,4 +1,19 @@
+import { useState, useEffect } from 'react';
+
 function Hero() {
+  const [esDesktop, setEsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+    const actualizarViewport = (e) => setEsDesktop(e.matches);
+
+    setEsDesktop(mediaQuery.matches);
+    mediaQuery.addEventListener('change', actualizarViewport);
+    return () => mediaQuery.removeEventListener('change', actualizarViewport);
+  }, []);
+
   const redes = [
     { nombre: 'Instagram', url: 'https://www.instagram.com/lumiere.antofagasta/' },
     { nombre: 'Facebook', url: 'https://web.facebook.com/profile.php?id=61574360982174' },
@@ -12,39 +27,48 @@ function Hero() {
       <div className="relative w-full md:h-[200vh]">
         
         {/* CAPA 1: VÍDEO PRINCIPAL A PANTALLA COMPLETA */}
-        <div className="relative md:sticky top-0 w-full h-screen pt-24 pb-8 md:pt-44 md:pb-28 px-6 md:px-12 lg:px-24 flex flex-col md:flex-row items-center justify-between overflow-hidden bg-black z-0">
+        <div className="relative md:sticky top-0 w-full h-screen pt-24 pb-8 md:pt-44 md:pb-28 px-6 md:px-12 lg:px-24 flex flex-col md:flex-row items-center justify-between overflow-hidden bg-[#3D1D1C] z-0">
           
-          {/* VÍDEO MOBILE EXCLUSIVO (1024(2).mp4) */}
-          <div className="absolute inset-0 w-full h-full z-0 overflow-hidden pointer-events-none block md:hidden">
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              onCanPlayThrough={() => window.dispatchEvent(new Event('lumiere-video-ready'))}
-              className="w-full h-full object-cover object-center scale-105"
-            >
-              <source src="/video/1024(2).mp4" type="video/mp4" />
-              Tu navegador no soporta videos HTML5.
-            </video>
-            <div className="absolute inset-0 bg-black/40 pointer-events-none" />
-          </div>
-
-          {/* VÍDEO DESKTOP EXCLUSIVO (1024(1).mp4) */}
-          <div className="absolute inset-0 w-full h-full z-0 overflow-hidden pointer-events-none hidden md:block">
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              onCanPlayThrough={() => window.dispatchEvent(new Event('lumiere-video-ready'))}
-              className="w-full h-full object-cover object-center scale-105"
-            >
-              <source src="/video/1024(1).mp4" type="video/mp4" />
-              Tu navegador no soporta videos HTML5.
-            </video>
-            <div className="absolute inset-0 bg-black/40 pointer-events-none" />
-          </div>
+          {/* RENDERIZADO CONDICIONAL: descarga SOLO 1 video según el dispositivo y muestra poster inmediato */}
+          {!esDesktop ? (
+            <div className="absolute inset-0 w-full h-full z-0 overflow-hidden pointer-events-none block md:hidden">
+              <video
+                key="video-mobile"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                poster="/img/hero.webp"
+                onCanPlayThrough={() => window.dispatchEvent(new Event('lumiere-video-ready'))}
+                className="w-full h-full object-cover object-center scale-105"
+              >
+                <source src="/video/1024(2).webm" type="video/webm" />
+                <source src="/video/1024(2).mp4" type="video/mp4" />
+                Tu navegador no soporta videos HTML5.
+              </video>
+              <div className="absolute inset-0 bg-black/40 pointer-events-none" />
+            </div>
+          ) : (
+            <div className="absolute inset-0 w-full h-full z-0 overflow-hidden pointer-events-none hidden md:block">
+              <video
+                key="video-desktop"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                poster="/img/hero.webp"
+                onCanPlayThrough={() => window.dispatchEvent(new Event('lumiere-video-ready'))}
+                className="w-full h-full object-cover object-center scale-105"
+              >
+                <source src="/video/1024(1).webm" type="video/webm" />
+                <source src="/video/1024(1).mp4" type="video/mp4" />
+                Tu navegador no soporta videos HTML5.
+              </video>
+              <div className="absolute inset-0 bg-black/40 pointer-events-none" />
+            </div>
+          )}
 
           {/* Contenido adaptable: Título arriba en mobile, Grid original en desktop */}
           <div className="relative z-10 mx-auto max-w-7xl w-full h-full flex flex-col justify-between items-center md:grid md:grid-cols-[1fr_auto] md:items-center gap-6 md:gap-10">
@@ -58,7 +82,7 @@ function Hero() {
                 <span className="italic text-[#f5e6e0] font-normal"> El </span>
                 Arte
                 <br className="md:hidden" />
-                <span className="italic text-[#f5e6e0] font-normal">de Transformar tu </span>
+                <span className="italic text-[#f5e6e0] font-normal"> de Transformar tu </span>
                 <br className="hidden md:inline" />
                 Mirada
               </h1>
