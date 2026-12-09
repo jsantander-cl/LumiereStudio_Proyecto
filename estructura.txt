@@ -38,10 +38,12 @@ C:\Users\HP PRO BOOK\Desktop\FRONTEND\PROYECTOS\LumiereStudio_Proyecto
 |  |  ├── logolumiere.png
 |  |  ├── logosombra.webp
 |  |  ├── masinfo.webp
+|  |  ├── Mirada natural con pestañas definidas.webp
 |  |  ├── ojoA.webp
 |  |  ├── ojoB.webp
 |  |  ├── ojoC.webp
 |  |  ├── ojoD.webp
+|  |  ├── preyoutube.png
 |  |  ├── puluk.webp
 |  |  ├── SERVICIO2.webp
 |  |  ├── tania.webp
@@ -55,9 +57,16 @@ C:\Users\HP PRO BOOK\Desktop\FRONTEND\PROYECTOS\LumiereStudio_Proyecto
 |  |  ├── 011-gift-1.svg
 |  |  ├── 015-love-yourself.svg
 |  |  ├── 016-beauty-salon.svg
-|  |  └── 017-makeup.svg
+|  |  ├── 017-makeup.svg
+|  |  ├── corazon giftcard.svg
+|  |  ├── hoja2.svg
+|  |  ├── hojasGiftcard.svg
+|  |  └── LogoLumiereSVG2.svg
 |  └── video
-|     └── 1024(1).mp4
+|     ├── 1024(1).mp4
+|     ├── 1024(1).webm
+|     ├── 1024(2).mp4
+|     └── 1024(2).webm
 ├── README.md
 ├── src
 |  ├── App.jsx
@@ -65,6 +74,19 @@ C:\Users\HP PRO BOOK\Desktop\FRONTEND\PROYECTOS\LumiereStudio_Proyecto
 |  |  ├── hero.png
 |  |  ├── react.svg
 |  |  └── vite.svg
+|  ├── components
+|  |  ├── admin
+|  |  |  ├── AdminKpis.jsx
+|  |  |  ├── GestorBloqueos.jsx
+|  |  |  ├── GestorGastos.jsx
+|  |  |  ├── GestorGiftCards.jsx
+|  |  |  ├── GestorServicios.jsx
+|  |  |  ├── ModalCliente.jsx
+|  |  |  ├── ModalReportePDF.jsx
+|  |  |  ├── ReporteFinanciero.jsx
+|  |  |  └── TablaReservas.jsx
+|  |  ├── BtnRegresar.jsx
+|  |  └── CookieConsent.jsx
 |  ├── index.css
 |  ├── layouts
 |  |  ├── Footer.jsx
@@ -79,6 +101,7 @@ C:\Users\HP PRO BOOK\Desktop\FRONTEND\PROYECTOS\LumiereStudio_Proyecto
 |  |  ├── Agenda.jsx
 |  |  ├── Checkout.jsx
 |  |  ├── Contacto.jsx
+|  |  ├── GiftCardReveal.jsx
 |  |  ├── Home.jsx
 |  |  ├── InscripcionMasterClass.jsx
 |  |  └── ResetPassword.jsx
@@ -114,5 +137,5 @@ C:\Users\HP PRO BOOK\Desktop\FRONTEND\PROYECTOS\LumiereStudio_Proyecto
 ├── vercel.json
 └── vite.config.js
 
-directory: 20 file: 94 symboliclink: 17
+directory: 22 file: 115 symboliclink: 17
 
