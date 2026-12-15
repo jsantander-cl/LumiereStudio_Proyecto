@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
+import { SelloCera, ListonSaten } from '../components/giftcard/SobreElementos'
 
 // Parte delantera exacta de la Gift Card Lumiere con Foil Dorado automático en Logo, Letras, Ornamentos y Corazón
 function FrenteTarjetaLumiere() {
@@ -382,6 +383,11 @@ function ReversoTarjetaLumiere({ giftCard }) {
   )
 }
 
+// Orden de apertura del sobre; el cierre recorre la lista al revés
+const FASES_SOBRE = ['cerrado', 'selloRoto', 'listonesSueltos', 'solapaAbierta', 'tarjetaFuera', 'saliendo']
+// Duración (ms) de cada movimiento del sobre
+const TIEMPOS_SOBRE = { sello: 820, listones: 950, solapa: 1150, tarjeta: 1200, salida: 600 }
+
 export default function GiftCardReveal() {
   // Etapas: 'codigo' -> 'sobre' -> 'revelada'
   const [etapa, setEtapa] = useState('codigo')
@@ -390,9 +396,36 @@ export default function GiftCardReveal() {
   const [buscando, setBuscando] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
-  // Fases coreografiadas del sobre:
-  // 'cerrado' | 'girandoSello' | 'abriendoListones' | 'preparandoCierre' | 'cerrandoListones' | 'cerrandoSello'
+  // Estado del sobre (acumulativo: cada nivel incluye los anteriores).
+  // La apertura avanza por FASES_SOBRE y el cierre retrocede por el mismo orden.
   const [faseSobre, setFaseSobre] = useState('cerrado')
+  const [direccionSobre, setDireccionSobre] = useState('abrir')
+  const timersRef = useRef([])
+  // Transición continua sobre -> tarjeta (FLIP): posición de origen y escena de destino
+  const tarjetaSobreRef = useRef(null)
+  const origenTarjetaRef = useRef(null)
+  const escenaTarjetaRef = useRef(null)
+  const [entradaDesdeSobre, setEntradaDesdeSobre] = useState(false)
+
+  useLayoutEffect(() => {
+    if (etapa !== 'revelada') return
+    const origen = origenTarjetaRef.current
+    const escena = escenaTarjetaRef.current
+    origenTarjetaRef.current = null
+    if (!origen || !escena) return
+    const destino = escena.getBoundingClientRect()
+    const escala = origen.width / destino.width
+    const dx = origen.left - destino.left
+    const dy = origen.top - destino.top
+    const anim = escena.animate(
+      [
+        { transformOrigin: 'top left', transform: `translate(${dx}px, ${dy}px) scale(${escala})` },
+        { transformOrigin: 'top left', transform: 'translate(0, 0) scale(1)' },
+      ],
+      { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.25, 1)' }
+    )
+    return () => anim.cancel()
+  }, [etapa])
   const [guardandoTarjeta, setGuardandoTarjeta] = useState(false)
 
   // Estado para la rotación 180° y copiado
@@ -502,54 +535,70 @@ export default function GiftCardReveal() {
     setEtapa('sobre')
   }
 
-  // APERTURA EN 2 PASOS:
-  // Paso 1: Sello dorado gira 360° -> Paso 2: Se abren listones bordó y solapa -> Paso 3: Emerge tarjeta 3D
-  function handleDesatarSobre() {
-    if (faseSobre !== 'cerrado') return
-    setFaseSobre('girandoSello')
+  // Limpia temporizadores pendientes al desmontar
+  useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
 
-    // Al terminar el giro 360° del botón (580ms), se abren los listones bordó y la solapa
-    setTimeout(() => {
-      setFaseSobre('abriendoListones')
-
-      // Al terminar de abrirse los listones (750ms después), emerge la tarjeta
-      setTimeout(() => {
-        setRotada(false)
-        setGuardandoTarjeta(false)
-        setEtapa('revelada')
-        setFaseSobre('cerrado')
-      }, 750)
-    }, 580)
+  // Encadena pasos con retrasos acumulados: [[accion, msDesdeElPasoAnterior], ...]
+  function programarPasos(pasos) {
+    timersRef.current.forEach(clearTimeout)
+    timersRef.current = []
+    let t = 0
+    pasos.forEach(([accion, ms]) => {
+      t += ms
+      timersRef.current.push(setTimeout(accion, t))
+    })
   }
 
-  // CIERRE EN REVERSA:
-  // Paso 1: La tarjeta se guarda -> Paso 2: Aparece el sobre abierto y se cierran los lazos -> Paso 3: Sello gira -> Paso 4: Aparecen textos
+  // APERTURA: se quiebra el sello -> se deslizan los listones -> la solapa gira en 3D
+  // -> la tarjeta sale del bolsillo -> el sobre se retira y la tarjeta toma el escenario
+  function handleDesatarSobre() {
+    if (faseSobre !== 'cerrado') return
+    setDireccionSobre('abrir')
+    setFaseSobre('selloRoto')
+    programarPasos([
+      [() => setFaseSobre('listonesSueltos'), TIEMPOS_SOBRE.sello],
+      [() => setFaseSobre('solapaAbierta'), TIEMPOS_SOBRE.listones],
+      [() => setFaseSobre('tarjetaFuera'), TIEMPOS_SOBRE.solapa],
+      [() => setFaseSobre('saliendo'), TIEMPOS_SOBRE.tarjeta + 250],
+      [
+        () => {
+          // Guarda dónde está la tarjeta dentro del sobre para continuar el movimiento desde ahí
+          origenTarjetaRef.current = tarjetaSobreRef.current?.getBoundingClientRect() ?? null
+          setEntradaDesdeSobre(Boolean(origenTarjetaRef.current))
+          setRotada(false)
+          setGuardandoTarjeta(false)
+          setEtapa('revelada')
+          setFaseSobre('cerrado')
+        },
+        TIEMPOS_SOBRE.salida,
+      ],
+    ])
+  }
+
+  // CIERRE EN REVERSA: la tarjeta se guarda -> reaparece el sobre con la tarjeta asomada
+  // -> la tarjeta entra -> la solapa se cierra -> vuelven los listones -> vuelve el sello
   function handleCerrarSobreReversa() {
     if (guardandoTarjeta) return
     setGuardandoTarjeta(true)
-
-    // Espera a que termine la animación de guardado de la tarjeta (550ms)
-    setTimeout(() => {
-      setRotada(false)
-      setFaseSobre('preparandoCierre')
-      setEtapa('sobre')
-      setGuardandoTarjeta(false)
-
-      // En el siguiente frame activa la animación de cierre de los listones y solapa
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setFaseSobre('cerrandoListones')
-
-          // Luego de cerrarse los listones y solapa (700ms), aparece y gira el sello dorado
-          setTimeout(() => {
-            setFaseSobre('cerrandoSello')
-            setTimeout(() => {
-              setFaseSobre('cerrado')
-            }, 580)
-          }, 700)
-        })
-      })
-    }, 550)
+    setDireccionSobre('cerrar')
+    programarPasos([
+      [
+        () => {
+          setRotada(false)
+          setFaseSobre('saliendo')
+          setEtapa('sobre')
+          setGuardandoTarjeta(false)
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => setFaseSobre('tarjetaFuera'))
+          )
+        },
+        550,
+      ],
+      [() => setFaseSobre('solapaAbierta'), TIEMPOS_SOBRE.salida + 150],
+      [() => setFaseSobre('listonesSueltos'), TIEMPOS_SOBRE.tarjeta],
+      [() => setFaseSobre('selloRoto'), TIEMPOS_SOBRE.solapa],
+      [() => setFaseSobre('cerrado'), TIEMPOS_SOBRE.listones],
+    ])
   }
 
   function handleCopiarCodigo() {
@@ -560,17 +609,31 @@ export default function GiftCardReveal() {
   }
 
   // Estados derivados para controlar visualmente el sobre en apertura y reversa
-  const listonesAbiertos = faseSobre === 'abriendoListones' || faseSobre === 'preparandoCierre'
-  const selloGirando360 = faseSobre === 'girandoSello'
-  const selloOculto =
-    faseSobre === 'abriendoListones' ||
-    faseSobre === 'preparandoCierre' ||
-    faseSobre === 'cerrandoListones'
-  const ocultandoTextosSobre =
-    faseSobre === 'abriendoListones' ||
-    faseSobre === 'preparandoCierre' ||
-    faseSobre === 'cerrandoListones' ||
-    faseSobre === 'cerrandoSello'
+  const nivelSobre = FASES_SOBRE.indexOf(faseSobre)
+  const listonesFuera = nivelSobre >= 2
+  const solapaAbierta = nivelSobre >= 3
+  const tarjetaFuera = nivelSobre >= 4
+  const sobreSaliendo = nivelSobre >= 5
+  const ocultandoTextosSobre = nivelSobre >= 1  // 'entero' | 'quebrando' (al abrir) | 'estampando' (al terminar de cerrar) | 'oculto'
+  const estadoSello =
+    faseSobre === 'cerrado'
+      ? direccionSobre === 'cerrar'
+        ? 'estampando'
+        : 'entero'
+      : direccionSobre === 'abrir' && faseSobre === 'selloRoto'
+      ? 'quebrando'
+      : 'oculto'
+
+  const curvaSuave = 'cubic-bezier(0.65, 0, 0.35, 1)'
+  // Grano de papel generado con ruido SVG (sin imágenes externas)
+  const texturaPapel = {
+    backgroundImage:
+      "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.32  0 0 0 0.5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>\")",
+  }
+  const fondoForro = {
+    backgroundImage:
+      'repeating-linear-gradient(45deg, rgba(230,199,134,0.09) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, rgba(230,199,134,0.09) 0 1px, transparent 1px 9px), linear-gradient(to bottom, #5C2026, #2E1013)',
+  }
 
   return (
     <div className="min-h-screen sm:min-h-[100dvh] bg-[#140D0C] text-[#FAF6F2] flex flex-col items-center justify-start sm:justify-center pt-14 pb-8 px-4 sm:p-8 relative overflow-x-hidden font-sans select-none">
@@ -677,6 +740,86 @@ export default function GiftCardReveal() {
           opacity: 0;
           animation: fadeUpControls 0.65s ease-out 0.35s forwards;
         }
+
+        /* ---------- SELLO DE CERA ---------- */
+        /* El dedo presiona el sello antes de que ceda */
+        @keyframes presionarSello {
+          0% { transform: scale(1); }
+          22% { transform: scale(0.9); }
+          40% { transform: scale(0.97); }
+          100% { transform: scale(1); }
+        }
+        .animate-presionar-sello {
+          animation: presionarSello 0.82s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+        }
+
+        /* La cera se parte en dos mitades que caen girando */
+        @keyframes mitadIzq {
+          0%, 30% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+          42% { transform: translate(-3px, 1px) rotate(-5deg); opacity: 1; }
+          75% { opacity: 1; }
+          100% { transform: translate(-46px, 78px) rotate(-48deg); opacity: 0; }
+        }
+        @keyframes mitadDer {
+          0%, 30% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+          42% { transform: translate(3px, 0) rotate(6deg); opacity: 1; }
+          75% { opacity: 1; }
+          100% { transform: translate(40px, 86px) rotate(55deg); opacity: 0; }
+        }
+        .animate-mitad-izq {
+          transform-origin: 40% 60%;
+          animation: mitadIzq 0.82s cubic-bezier(0.5, 0, 0.75, 0.4) forwards;
+        }
+        .animate-mitad-der {
+          transform-origin: 60% 60%;
+          animation: mitadDer 0.82s cubic-bezier(0.5, 0, 0.75, 0.4) forwards;
+        }
+
+        @keyframes grieta {
+          0%, 14% { opacity: 0; stroke-dasharray: 0 200; }
+          32% { opacity: 1; stroke-dasharray: 200 0; }
+          50%, 100% { opacity: 0; stroke-dasharray: 200 0; }
+        }
+        .animate-grieta { animation: grieta 0.82s ease-out forwards; }
+
+        @keyframes esquirla {
+          0% { transform: translate(-50%, -50%); opacity: 0; }
+          10% { opacity: 1; }
+          100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 40px)) rotate(160deg); opacity: 0; }
+        }
+        .animate-esquirla {
+          opacity: 0;
+          animation: esquirla 0.6s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+        }
+
+        /* Al cerrar: el sello se estampa de nuevo sobre el lazo */
+        @keyframes estamparSello {
+          0% { transform: translateY(-30px) scale(1.55); opacity: 0; }
+          55% { transform: translateY(0) scale(0.92); opacity: 1; }
+          75% { transform: scale(1.03); }
+          100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-estampar-sello {
+          animation: estamparSello 0.6s cubic-bezier(0.3, 0, 0.2, 1) both;
+        }
+
+        /* Al final de la apertura el sobre cae y se desvanece; la tarjeta se queda en su sitio */
+        .capa-sobre {
+          transition: opacity var(--sobre-salida, 600ms) ease, translate var(--sobre-salida, 600ms) ease-in;
+        }
+        .sobre-saliendo .capa-sobre {
+          opacity: 0 !important;
+          translate: 0 48px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .sobre-anim,
+          .sobre-anim * {
+            transition-duration: 1ms !important;
+            transition-delay: 0ms !important;
+            animation-duration: 1ms !important;
+          }
+        }
       `}</style>
 
       {/* Resplandor ambiental central */}
@@ -772,13 +915,10 @@ export default function GiftCardReveal() {
         {/* ===================================================================== */}
         {etapa === 'sobre' && giftCard && (
           <div
-            className={`w-full pt-2 sm:pt-0 flex flex-col items-center space-y-5 sm:space-y-6 transition-all duration-700 ${
-              faseSobre === 'abriendoListones'
-                ? 'scale-105 opacity-0 translate-y-4'
-                : 'opacity-100 scale-100 translate-y-0'
-            }`}
+            className="sobre-anim w-full pt-2 sm:pt-0 flex flex-col items-center space-y-5 sm:space-y-6"
+            style={{ '--sobre-salida': `${TIEMPOS_SOBRE.salida}ms` }}
           >
-            {/* TÍTULO DEL SOBRE: oculto mientras se cierran los lazos en reversa */}
+            {/* TÍTULO DEL SOBRE: oculto mientras el sobre está en movimiento */}
             <div
               className={`text-center space-y-1 transition-all duration-500 ${
                 ocultandoTextosSobre
@@ -794,101 +934,158 @@ export default function GiftCardReveal() {
               </p>
             </div>
 
-            {/* EL SOBRE BLANCO HUESO INTERACTIVO */}
-            <div className="relative w-full aspect-[1.52/1] rounded-2xl bg-gradient-to-br from-[#FAF6F2] via-[#F2E9DF] to-[#E6D9CC] shadow-[0_28px_60px_-10px_rgba(0,0,0,0.85),0_0_25px_rgba(250,246,242,0.18)] border border-[#D4C2B2] p-5 flex flex-col justify-between overflow-hidden">
-              {/* Marco fino interior del papel */}
-              <div className="absolute inset-2 rounded-xl border border-[#B88A72]/30 pointer-events-none z-5" />
+            {/* ESCENARIO DEL SOBRE: baja un poco al abrirse para dejar sitio a la solapa y la tarjeta */}
+            <div
+              className={`relative w-full aspect-[1.52/1] [perspective:900px] [perspective-origin:50%_-30%] ${
+                sobreSaliendo ? 'sobre-saliendo' : ''
+              }`}
+              style={{
+                transform: solapaAbierta ? 'translateY(17%)' : 'translateY(0)',
+                transition: `transform ${TIEMPOS_SOBRE.solapa}ms ${curvaSuave}`,
+              }}
+            >
+              {/* Sombra de contacto sobre la mesa */}
+              <div className="capa-sobre absolute -bottom-6 inset-x-6 h-12 rounded-[50%] bg-black/75 blur-2xl pointer-events-none" />
 
-              {/* Asomo luminoso de la tarjeta subiendo al abrirse el sobre (y bajando en reversa) */}
+              {/* 1. INTERIOR DEL SOBRE: forro bordó en penumbra */}
               <div
-                className={`absolute inset-x-6 bottom-2 h-[78%] rounded-t-xl bg-gradient-to-b from-[#FFFFFF] to-[#F4ECE5] border border-[#C9A088] shadow-2xl transition-all duration-700 ease-out z-5 ${
-                  listonesAbiertos ? '-translate-y-12 opacity-100' : 'translate-y-12 opacity-0'
-                }`}
-              />
-
-              {/* Solapa triangular superior en tono hueso ligeramente sombreado */}
-              <div
-                className={`absolute top-0 inset-x-0 h-[52%] bg-gradient-to-b from-[#EAE0D5] to-[#DFD2C5] [clip-path:polygon(0_0,100%_0,50%_100%)] shadow-[0_8px_18px_rgba(61,29,28,0.12)] pointer-events-none z-10 origin-top transition-transform duration-700 ease-in-out ${
-                  listonesAbiertos ? '-scale-y-0 opacity-0' : 'scale-y-100 opacity-100'
-                }`}
-              />
-              {/* Filo cobrizo en el borde de la solapa */}
-              <div
-                className={`absolute top-0 inset-x-0 h-[52.5%] bg-gradient-to-b from-transparent via-[#B88A72]/20 to-[#8C5E48]/45 [clip-path:polygon(0_0,100%_0,50%_100%)] pointer-events-none z-10 transition-opacity duration-500 ${
-                  listonesAbiertos ? 'opacity-0' : 'opacity-70'
-                }`}
-              />
-
-              {/* Listón horizontal BORDÓ */}
-              <div
-                className={`absolute top-1/2 -translate-y-1/2 left-0 right-0 h-8 bg-gradient-to-r from-[#3D161A] via-[#5C2026] to-[#3D161A] shadow-[0_4px_14px_rgba(61,22,26,0.38)] flex items-center justify-center z-15 transition-transform duration-700 ease-in-out ${
-                  listonesAbiertos ? 'scale-x-0' : 'scale-x-100'
-                }`}
+                className="capa-sobre absolute inset-0 rounded-2xl border border-[#2A0C10] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.9)] z-0 overflow-hidden"
+                style={fondoForro}
               >
-                <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-[#E6C786]/65 to-transparent" />
+                <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.15)_45%,rgba(0,0,0,0.5)_100%)]" />
               </div>
 
-              {/* Listón vertical BORDÓ */}
+              {/* 2. TARJETA DENTRO DEL SOBRE: sube y asoma por la boca del sobre */}
+              {/*    Es la MISMA cara frontal que se muestra después, a escala, para que la transición sea continua */}
               <div
-                className={`absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-8 bg-gradient-to-b from-[#5C2026] via-[#3D161A] to-[#5C2026] shadow-[0_0_16px_rgba(61,22,26,0.4)] flex justify-center z-15 transition-transform duration-700 ease-in-out ${
-                  listonesAbiertos ? 'scale-y-0' : 'scale-y-100'
-                }`}
+                className="absolute inset-x-[6%] top-[4%] aspect-[1.586/1] z-[2]"
+                style={{
+                  transform: tarjetaFuera ? 'translateY(-62%)' : 'translateY(0)',
+                  transition: `transform ${TIEMPOS_SOBRE.tarjeta}ms cubic-bezier(0.33, 0, 0.15, 1)`,
+                }}
               >
-                <div className="h-full w-[1px] bg-gradient-to-b from-[#E6C786]/65 via-[#E6C786]/35 to-transparent" />
+                <div
+                  ref={tarjetaSobreRef}
+                  className="absolute top-0 left-0 w-[113.636%] h-[113.636%] origin-top-left scale-[0.88]"
+                >
+                  <FrenteTarjetaLumiere />
+                  {/* Sombra que proyecta el bolsillo sobre la tarjeta mientras está dentro */}
+                  <div
+                    className="absolute inset-0 rounded-[22px] sm:rounded-[26px] bg-[linear-gradient(to_bottom,rgba(40,10,10,0.0)_20%,rgba(40,10,10,0.5)_100%)] transition-opacity pointer-events-none"
+                    style={{ opacity: tarjetaFuera ? 0 : 1, transitionDuration: `${TIEMPOS_SOBRE.tarjeta}ms` }}
+                  />
+                </div>
               </div>
 
-              {/* Detalles superiores sobre el papel blanco hueso (sin cápsula de código) */}
-              <div className="relative z-20 flex justify-between items-start w-full pointer-events-none">
+              {/* 3. BOLSILLO FRONTAL (solapas laterales e inferior plegadas) */}
+              <div
+                className="capa-sobre absolute inset-0 z-[3] pointer-events-none"
+                style={{ filter: 'drop-shadow(0 -3px 4px rgba(40,12,10,0.35))' }}
+              >
+                <div className="absolute inset-0 rounded-2xl overflow-hidden [clip-path:polygon(0_0,50%_56%,100%_0,100%_100%,0_100%)] bg-gradient-to-br from-[#FBF7F2] via-[#F2E9DF] to-[#E3D5C6]">
+                  {/* Textura de papel */}
+                  <div className="absolute inset-0 opacity-[0.35] mix-blend-multiply" style={texturaPapel} />
+                  {/* Solapas laterales: todas convergen en el mismo punto central del sobre */}
+                  <div className="absolute inset-0 [clip-path:polygon(0_0,50%_56%,0_100%)] bg-gradient-to-r from-[#F7F1EA] to-[#E9DED2]" />
+                  <div className="absolute inset-0 [clip-path:polygon(100%_0,50%_56%,100%_100%)] bg-gradient-to-l from-[#E4D7C9] to-[#DDCFBF]" />
+                  {/* Sombras de pliegue */}
+                  <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path d="M0 0 L50 56 L0 100" fill="none" stroke="#7A5A48" strokeOpacity="0.28" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+                    <path d="M100 0 L50 56 L100 100" fill="none" stroke="#7A5A48" strokeOpacity="0.28" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+                  </svg>
+                  <div className="absolute inset-0 bg-[linear-gradient(155deg,rgba(255,255,255,0.5)_0%,transparent_40%,rgba(61,29,28,0.08)_100%)]" />
+                </div>
+              </div>
+
+              {/* 4. SOLAPA SUPERIOR 3D: gira sobre su bisagra hacia atrás y deja ver el forro */}
+              <div
+                className="capa-sobre absolute top-0 inset-x-0 h-[58%] origin-top pointer-events-none"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: solapaAbierta ? 'rotateX(-180deg)' : 'rotateX(0deg)',
+                  zIndex: solapaAbierta ? 1 : 4,
+                  // El z-index cambia justo a mitad del giro (cuando la solapa está de canto)
+                  transition: `transform ${TIEMPOS_SOBRE.solapa}ms ${curvaSuave}, z-index 0s linear ${TIEMPOS_SOBRE.solapa / 2}ms, opacity ${TIEMPOS_SOBRE.salida}ms ease, translate ${TIEMPOS_SOBRE.salida}ms ease-in`,
+                }}
+              >
+                {/* Cara exterior (papel hueso) */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    filter: 'drop-shadow(0 5px 5px rgba(61,29,28,0.28))',
+                  }}
+                >
+                  <div className="relative w-full h-full rounded-t-2xl [clip-path:polygon(0_0,100%_0,50%_100%)] bg-gradient-to-b from-[#FBF7F2] via-[#EFE6DB] to-[#E2D5C7] overflow-hidden">
+                    <div className="absolute inset-0 opacity-[0.35] mix-blend-multiply" style={texturaPapel} />
+                    {/* Se oscurece al levantarse (pierde la luz cenital) */}
+                    <div
+                      className="absolute inset-0 bg-[#2A1410] transition-opacity"
+                      style={{ opacity: solapaAbierta ? 0.55 : 0, transitionDuration: `${TIEMPOS_SOBRE.solapa / 2}ms` }}
+                    />
+                  </div>
+                </div>
+                {/* Cara interior (forro bordó con trama dorada) */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    transform: 'rotateX(180deg)',
+                  }}
+                >
+                  <div className="relative w-full h-full rounded-b-2xl [clip-path:polygon(0_100%,100%_100%,50%_0)] overflow-hidden" style={fondoForro}>
+                    <div
+                      className="absolute inset-0 bg-black transition-opacity"
+                      style={{ opacity: solapaAbierta ? 0 : 0.6, transitionDuration: `${TIEMPOS_SOBRE.solapa}ms` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 5. LISTONES DE SATÉN: se deslizan fuera del sobre, como si los tiraran por los bordes */}
+              <div className="absolute inset-0 z-[5] rounded-2xl overflow-hidden pointer-events-none">
+                {[
+                  { lado: 'izq', o: 'h', clase: 'left-0 top-1/2 h-6 w-[50.5%] -translate-y-1/2', fuera: 'translateX(-102%)' },
+                  { lado: 'der', o: 'h', clase: 'right-0 top-1/2 h-6 w-[50.5%] -translate-y-1/2', fuera: 'translateX(102%)' },
+                  { lado: 'sup', o: 'v', clase: 'top-0 left-1/2 w-6 h-[50.5%] -translate-x-1/2', fuera: 'translateY(-102%)' },
+                  { lado: 'inf', o: 'v', clase: 'bottom-0 left-1/2 w-6 h-[50.5%] -translate-x-1/2', fuera: 'translateY(102%)' },
+                ].map(({ lado, o, clase, fuera }) => (
+                  <div key={lado} className={`absolute ${clase}`}>
+                    <ListonSaten
+                      orientacion={o}
+                      className="inset-0"
+                      style={{
+                        transform: listonesFuera ? fuera : 'none',
+                        transition: `transform 720ms cubic-bezier(0.6, 0, 0.35, 1) ${listonesFuera ? 120 : 0}ms`,
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Rótulos impresos sobre el papel */}
+              <div
+                className="capa-sobre absolute inset-0 z-[4] p-5 flex flex-col justify-between pointer-events-none transition-opacity duration-500"
+                style={{ opacity: solapaAbierta ? 0 : 1 }}
+              >
                 <div className="flex flex-col">
                   <span className="text-[9px] tracking-[0.22em] text-[#5C2026] uppercase font-bold">
                     Lumiere Studio
                   </span>
                   <span className="text-[10px] text-[#7A6260]">Edición Exclusiva</span>
                 </div>
-              </div>
-
-              {/* SELLO DE LACRE DORADO CON GIRO 360° ANTES DE ABRIR LISTONES */}
-              <div className="relative z-30 flex items-center justify-center my-auto">
-                <button
-                  type="button"
-                  onClick={handleDesatarSobre}
-                  aria-label="Girar sello y abrir sobre"
-                  style={{
-                    transform: selloGirando360
-                      ? 'rotate(360deg) scale(1.08)'
-                      : selloOculto
-                      ? 'rotate(360deg) scale(0.5)'
-                      : 'rotate(0deg) scale(1)',
-                  }}
-                  className={`group relative w-[76px] h-[76px] rounded-full flex items-center justify-center bg-gradient-to-b from-[#F5DFAD] via-[#D8B47C] to-[#8C5E48] shadow-[0_10px_25px_rgba(61,22,26,0.45),0_0_25px_rgba(230,199,134,0.4)] active:scale-95 transition-all duration-500 ease-in-out focus:outline-none cursor-pointer ${
-                    selloOculto ? 'opacity-0 pointer-events-none' : 'opacity-100 hover:scale-105'
-                  }`}
-                >
-                  <div className="absolute -inset-2.5 rounded-full bg-[#E6C786]/35 blur-sm animate-ping pointer-events-none" />
-                  <div className="absolute inset-1 rounded-full border border-[#3D161A]/35 pointer-events-none" />
-
-                  <svg
-                    className="w-11 h-11 relative z-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]"
-                    fill="none"
-                    viewBox="0 0 100 100"
-                  >
-                    <circle cx="50" cy="50" r="44" stroke="#3D161A" strokeOpacity="0.4" strokeWidth="2" />
-                    <circle cx="50" cy="50" r="38" stroke="#3D161A" strokeDasharray="3 3" strokeWidth="1.5" />
-                    <path
-                      d="M50 15L59 41L85 50L59 59L50 85L41 59L15 50L41 41L50 15Z"
-                      fill="#3D161A"
-                      fillOpacity="0.92"
-                    />
-                    <circle cx="50" cy="50" fill="#FAF6F2" r="5" />
-                  </svg>
-                </button>
-              </div>
-
-              {/* Pie del sobre */}
-              <div className="relative z-20 flex justify-end items-end w-full pointer-events-none">
-                <span className="font-serif italic text-sm text-[#4A1B20] font-medium">
+                <span className="self-end font-serif italic text-sm text-[#4A1B20] font-medium">
                   De: {giftCard.remitente}
                 </span>
+              </div>
+
+              {/* 6. SELLO DE CERA */}
+              <div className="absolute inset-0 z-[6] flex items-center justify-center pointer-events-none">
+                <div className="relative">
+                  <SelloCera estado={estadoSello} onClick={handleDesatarSobre} />
+                </div>
               </div>
             </div>
 
@@ -911,7 +1108,7 @@ export default function GiftCardReveal() {
                 </span>
               </button>
               <p className="text-[10px] text-[#D0C5B5]/60 uppercase tracking-wider">
-                Presiona el sello dorado o el botón para abrir tu tarjeta
+                Presiona el sello de cera o el botón para abrir tu tarjeta
               </p>
             </div>
           </div>
@@ -939,8 +1136,13 @@ export default function GiftCardReveal() {
 
             {/* ESCENARIO 3D CON ANIMACIÓN DE EMERGENCIA Y GUARDADO EN REVERSA */}
             <div
+              ref={escenaTarjetaRef}
               className={`relative w-full [perspective:1500px] ${
-                guardandoTarjeta ? 'animate-guardar-tarjeta' : 'animate-revelar-tarjeta'
+                guardandoTarjeta
+                  ? 'animate-guardar-tarjeta'
+                  : entradaDesdeSobre
+                  ? ''
+                  : 'animate-revelar-tarjeta'
               }`}
             >
               {/* Halo dorado detrás de la tarjeta */}
