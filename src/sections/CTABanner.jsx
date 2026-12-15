@@ -1,3 +1,4 @@
+import { Reveal } from '../components/ui/Reveal';
 import { Link } from 'react-router-dom';
 
 export default function CTABanner() {
@@ -11,14 +12,14 @@ export default function CTABanner() {
           anclada al viewport mientras las secciones sólidas de arriba/abajo
           se deslizan por encima, revelándola u ocultándola progresivamente. */}
       <div
-        className="absolute inset-0 -z-10 bg-fixed bg-cover bg-center"
+        className="absolute inset-0 -z-10 bg-scroll md:bg-fixed bg-cover bg-center"
         style={{ backgroundImage: "url('/img/banner.webp')" }}
       />
       {/* Velo oscuro para legibilidad del texto */}
       <div className="absolute inset-0 -z-10 bg-black/50" />
 
       <div className="max-w-7xl mx-auto w-full flex justify-end relative z-10 px-6 md:px-12 lg:px-24 pb-12 md:pb-20">
-        <div className="bg-[var(--color-abrow-cream)] text-right space-y-3 max-w-md p-8 md:p-10 shadow-xl">
+        <Reveal desde="derecha" duracion={1} className="bg-[var(--color-abrow-cream)] text-right space-y-3 max-w-md p-8 md:p-10 shadow-xl">
           <h3 className="font-serif text-3xl md:text-4xl text-[var(--color-abrow-dark)] leading-tight">
             Cuidamos tu Mirada con la Atención{' '}
             <span className="italic text-[var(--color-abrow-muted)] font-normal">que Merece.</span>
@@ -26,11 +27,11 @@ export default function CTABanner() {
           
           <Link
             to="/agenda"
-            className="inline-block font-sans text-[11px] tracking-widest uppercase underline underline-offset-4 text-[var(--color-abrow-dark)]"
+            className="inline-block font-sans text-[11px] tracking-widest uppercase underline underline-offset-4 decoration-[var(--color-abrow-muted)] hover:underline-offset-8 transition-all duration-300 text-[var(--color-abrow-dark)]"
           >
             Reservar una cita
           </Link>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

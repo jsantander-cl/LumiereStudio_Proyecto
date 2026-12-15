@@ -1,3 +1,4 @@
+import { Reveal } from '../components/ui/Reveal';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -26,16 +27,16 @@ export default function Sobrenosotros() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         
         {/* Imagen del Bodegón de Productos */}
-        <div className="flex justify-center">
+        <Reveal desde="escala" duracion={1} className="flex justify-center">
           <img 
             src="/img/puluk.webp" 
             alt="Premium Products" 
-            className="max-h-[380px] object-contain drop-shadow-sm"
+            className="max-h-[380px] object-contain drop-shadow-sm hover:scale-[1.03] transition-transform duration-700"
           />
-        </div>
+        </Reveal>
 
         {/* Bloque de Texto Editorial */}
-        <div className="flex flex-col items-start space-y-4">
+        <Reveal desde="derecha" retraso={0.15} className="flex flex-col items-start space-y-4">
           <h2 className="font-serif text-3xl md:text-4xl text-[var(--color-abrow-dark)] leading-tight">
             Productos de <br />
             <span className="italic text-[var(--color-abrow-muted)] font-normal">Primera Calidad</span> y de Alta Gama
@@ -45,7 +46,7 @@ export default function Sobrenosotros() {
             cosméticos profesionales
           </span>
 
-          <p className="font-sans text-xs md:text-sm text-[var(--color-abrow-muted)] leading-relaxed max-w-md">
+          <p className="font-sans text-sm md:text-[15px] text-[var(--color-abrow-muted)] leading-relaxed max-w-md">
             En nuestro estudio, las clientas pueden adquirir cosméticos profesionales para realzar y dar forma a sus cejas en casa. Nuestra selección incluye lápices, geles y polvos para cejas, así como otras herramientas como pinzas y pinceles para cejas.
           </p>
 
@@ -65,7 +66,7 @@ export default function Sobrenosotros() {
               COMPRAR
             </Link>
           </div>
-        </div>
+        </Reveal>
 
       </div>
 

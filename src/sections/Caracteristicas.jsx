@@ -1,10 +1,11 @@
+import { Reveal, RevealGroup, RevealItem } from '../components/ui/Reveal';
 import { useState } from 'react';
 
 const SliderComparador = ({ imgBefore, imgAfter, titulo, especialista }) => {
   const [posicion, setPosicion] = useState(50);
 
   return (
-    <div className="flex flex-col items-center w-full">
+    <RevealItem className="flex flex-col items-center w-full">
       <div className="relative w-full aspect-[4/5] overflow-hidden select-none group">
         {/* Imagen del 'Después' */}
         <img
@@ -67,7 +68,7 @@ const SliderComparador = ({ imgBefore, imgAfter, titulo, especialista }) => {
       <p className="font-sans text-[10px] tracking-widest text-[var(--color-abrow-muted)] uppercase mt-1">
         {especialista}
       </p>
-    </div>
+    </RevealItem>
   );
 };
 
@@ -77,7 +78,7 @@ export default function Caracteristicas() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-12 items-center">
         
         {/* Columna Texto */}
-        <div className="flex flex-col items-start space-y-4">
+        <Reveal desde="izquierda" className="flex flex-col items-start space-y-4">
           <h2 className="font-serif text-3xl md:text-4xl text-[var(--color-abrow-dark)] leading-tight">
             Mira los Resultados <br />
             Reales de <span className="italic text-[var(--color-abrow-muted)] font-normal">LUMIERE</span> <br />
@@ -87,7 +88,7 @@ export default function Caracteristicas() {
             Antes y después
           </span>
 
-          <p className="font-sans text-xs md:text-sm text-[var(--color-abrow-muted)] leading-relaxed max-w-sm">
+          <p className="font-sans text-sm md:text-[15px] text-[var(--color-abrow-muted)] leading-relaxed max-w-sm">
             La forma y el color de las cejas cambian significativamente la apariencia general de una persona y la forma en que los demás la perceiben. ¡Compruébalo tú mismo!
           </p>
 
@@ -99,10 +100,10 @@ export default function Caracteristicas() {
           >
             VER MÁS
           </a>
-        </div>
+        </Reveal>
 
         {/* Columna Sliders */}
-        <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+        <RevealGroup escalonado={0.18} className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
           <SliderComparador 
             imgBefore="/img/ojoA.webp" 
             imgAfter="/img/ojoB.webp" 
@@ -115,7 +116,7 @@ export default function Caracteristicas() {
             titulo="Microblading" 
             especialista="Corrección de cejas" 
           />
-        </div>
+        </RevealGroup>
 
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { RevealGroup, RevealItem } from '../components/ui/Reveal'
 import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { obtenerHorariosDisponibles, crearReserva } from '../lib/agendaUtils'
@@ -318,28 +319,29 @@ export default function Agenda() {
           )}
           {errorServicios && <p className="text-center text-red-600 text-sm">{errorServicios}</p>}
           {!cargandoServicios && !errorServicios && (
-            <div className="grid sm:grid-cols-2 gap-3">
+            <RevealGroup escalonado={0.06} className="grid sm:grid-cols-2 gap-3">
               {servicios.map((s) => (
-                <button
+                <RevealItem
+                  as="button"
                   key={s.id}
                   onClick={() => elegirServicio(s)}
-                  className="group text-center border border-[var(--color-abrow-dark)]/12 rounded-2xl p-6 hover:border-[var(--color-abrow-dark)] hover:shadow-sm transition-all bg-white flex flex-col items-center"
+                  className="group text-center border border-[var(--color-abrow-dark)]/12 rounded-2xl p-6 hover:border-[var(--color-abrow-dark)]/60 hover:shadow-lg hover:-translate-y-1 transition-[border-color,box-shadow,translate] duration-300 bg-white flex flex-col items-center cursor-pointer"
                 >
                   <span className="text-3xl mb-3">{iconoServicio(s.nombre)}</span>
-                  <div className="font-medium text-[var(--color-abrow-dark)] group-hover:underline underline-offset-4">
+                  <div className="font-serif text-xl leading-snug text-[var(--color-abrow-dark)]">
                     {s.nombre}
                   </div>
                   {s.descripcion && (
-                    <p className="text-xs text-[var(--color-abrow-muted)] mt-1.5 line-clamp-2">
+                    <p className="text-[13px] text-[var(--color-abrow-muted)] mt-1.5 line-clamp-2">
                       {s.descripcion}
                     </p>
                   )}
                   <span className="text-[11px] uppercase tracking-wide text-[var(--color-abrow-muted)] border border-[var(--color-abrow-dark)]/15 rounded-full px-2 py-0.5 mt-4">
                     {s.duracion_minutos} min
                   </span>
-                </button>
+                </RevealItem>
               ))}
-            </div>
+            </RevealGroup>
           )}
         </div>
       )}

@@ -1,3 +1,4 @@
+import { Reveal, RevealGroup, RevealItem } from '../components/ui/Reveal';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
@@ -15,7 +16,7 @@ const ORDEN_DESEADO = [
 ];
 
 const FilaTratamiento = ({ nombre, precio, desc }) => (
-  <div className="flex flex-col space-y-2 pb-4 border-b border-gray-200/80">
+  <RevealItem className="group flex flex-col space-y-2 pb-4 border-b border-gray-200/80 hover:border-[var(--color-abrow-muted)]/60 transition-colors duration-500">
     <div className="flex items-baseline justify-between gap-4">
       <h3 className="font-serif text-lg md:text-xl text-[var(--color-abrow-dark)]">
         {nombre}
@@ -25,11 +26,11 @@ const FilaTratamiento = ({ nombre, precio, desc }) => (
       </span>
     </div>
     {desc && (
-      <p className="font-sans text-xs text-[var(--color-abrow-muted)] leading-relaxed">
+      <p className="font-sans text-[13px] sm:text-sm text-[var(--color-abrow-muted)] leading-relaxed">
         {desc}
       </p>
     )}
-  </div>
+  </RevealItem>
 );
 
 export default function ServiciosPrecios() {
@@ -82,7 +83,7 @@ export default function ServiciosPrecios() {
     <section id="servicios" className="scroll-mt-20 bg-white py-5 px-6 md:px-12 lg:px-24">
       <div className="max-w-7xl mx-auto space-y-14">
         {/* Encabezado */}
-        <div className="text-center space-y-4">
+        <Reveal className="text-center space-y-4">
           <h2 className="font-serif text-3xl md:text-4xl text-[var(--color-abrow-dark)]">
             Nuestros Especialistas Tienen Todos los Tratamientos que{' '}
             <span className="italic text-[var(--color-abrow-muted)] font-normal">Necesitas</span> para Lucir Radiante.
@@ -90,7 +91,7 @@ export default function ServiciosPrecios() {
           <span className="block font-sans text-[10px] tracking-[0.2em] text-[var(--color-abrow-muted)] uppercase font-semibold">
             Luce siempre como una reina
           </span>
-        </div>
+        </Reveal>
 
         {/* Grid de precios dinámico conectado a Supabase */}
         {cargando ? (
@@ -98,16 +99,17 @@ export default function ServiciosPrecios() {
             Cargando tratamientos...
           </p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8 max-w-5xl mx-auto">
+          <RevealGroup escalonado={0.07} className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8 max-w-5xl mx-auto">
             {tratamientos.map((t) => (
               <FilaTratamiento key={t.id || t.nombre} {...t} />
             ))}
-          </div>
+          </RevealGroup>
         )}
 
         {/* 3 tarjetas: Gift Cards / Master Classes / CTA */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <RevealGroup escalonado={0.15} className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Tarjeta 1: Gift Cards -> Redirecciona a #gift-cards */}
+          <RevealItem>
           <HashLink
             smooth
             to="/#gift-cards"
@@ -119,14 +121,16 @@ export default function ServiciosPrecios() {
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div className="absolute bottom-6 left-6 right-6 bg-white py-5 text-center shadow-sm">
-              <h4 className="font-serif text-lg text-[var(--color-abrow-dark)]">Gift Cards</h4>
-              <span className="font-sans text-[10px] tracking-widest text-[var(--color-abrow-muted)] uppercase block mt-1">
+              <h4 className="font-serif text-xl text-[var(--color-abrow-dark)]">Gift Cards</h4>
+              <span className="font-sans text-[10px] tracking-widest text-[var(--color-abrow-muted)] uppercase block mt-1 group-hover:tracking-[0.25em] transition-all duration-500">
                 MÁS INFORMACIÓN
               </span>
             </div>
           </HashLink>
+          </RevealItem>
 
           {/* Tarjeta 2: Otros Servicios / Master Classes -> Redirecciona a #master-classes */}
+          <RevealItem>
           <HashLink
             smooth
             to="/#master-classes"
@@ -138,30 +142,31 @@ export default function ServiciosPrecios() {
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div className="absolute bottom-6 left-6 right-6 bg-white py-5 text-center shadow-sm">
-              <h4 className="font-serif text-lg text-[var(--color-abrow-dark)]">Otros servicios</h4>
-              <span className="font-sans text-[10px] tracking-widest text-[var(--color-abrow-muted)] uppercase block mt-1">
+              <h4 className="font-serif text-xl text-[var(--color-abrow-dark)]">Otros servicios</h4>
+              <span className="font-sans text-[10px] tracking-widest text-[var(--color-abrow-muted)] uppercase block mt-1 group-hover:tracking-[0.25em] transition-all duration-500">
                 MÁS INFORMACIÓN
               </span>
             </div>
           </HashLink>
+          </RevealItem>
 
           {/* Tarjeta 3: CTA Reserva */}
-          <div className="bg-[var(--color-abrow-dark)] text-white aspect-[3/4] flex flex-col items-center justify-center text-center px-8 space-y-4">
+          <RevealItem className="bg-[var(--color-abrow-dark)] text-white aspect-[3/4] flex flex-col items-center justify-center text-center px-8 space-y-4">
             <div className="w-25">
               <img src="/img/cejasblanca.webp" alt="Cejas Perfectas" className="w-full h-full object-contain" />
             </div>
             <h4 className="font-serif text-2xl leading-snug">
               ¡Descubre el Poder de unas <span className="italic">Cejas Perfectas!</span>
             </h4>
-            <p className="font-sans text-xs text-white/70">¡Reserve su cita hoy mismo!</p>
+            <p className="font-sans text-sm text-white/75">¡Reserve su cita hoy mismo!</p>
             <Link
               to="/agenda"
               className="bg-white text-[var(--color-abrow-dark)] px-6 py-3 font-sans text-[10px] uppercase tracking-widest hover:bg-white/90 transition-all"
             >
               Reserva ahora
             </Link>
-          </div>
-        </div>
+          </RevealItem>
+        </RevealGroup>
       </div>
     </section>
   );

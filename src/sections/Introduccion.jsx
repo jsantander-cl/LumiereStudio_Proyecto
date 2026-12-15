@@ -1,3 +1,4 @@
+import { Reveal } from '../components/ui/Reveal';
 import { HashLink } from 'react-router-hash-link';
 
 export default function Introduccion() {
@@ -5,7 +6,7 @@ export default function Introduccion() {
     <section id="sobre-nosotros" className="scroll-mt-20 bg-[var(--color-abrow-nude)] py-10 md:py-20 px-6 md:px-12 lg:px-24 relative overflow-hidden select-none">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10 relative z-10">
         
-        <div className="space-y-3">
+        <Reveal desde="izquierda" className="space-y-3">
           <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl text-[var(--color-abrow-dark)] leading-tight">
             Libera el Poder de tu Mirada con los Expertos de{' '}
             <span className="italic text-[var(--color-abrow-muted)] font-normal">LUMIERE</span>
@@ -13,9 +14,9 @@ export default function Introduccion() {
           <span className="block font-sans text-[10px] tracking-[0.2em] text-[var(--color-abrow-muted)] uppercase font-semibold">
             LUMIERE — cejas y pestañas perfectas, tú perfecta
           </span>
-        </div>
+        </Reveal>
 
-        <div className="space-y-4 md:space-y-6 font-sans text-xs md:text-sm text-[var(--color-abrow-muted)] leading-relaxed">
+        <Reveal desde="derecha" retraso={0.15} className="space-y-4 md:space-y-6 font-sans text-sm md:text-[15px] text-[var(--color-abrow-muted)] leading-relaxed">
           <p>
             ¡Bienvenido al estudio de cejas más prestigioso de la ciudad de Antofagasta! Nuestro experimentado equipo de expertos se especializa en crear cejas y pestañas personalizadas de aspecto natural que enmarcan perfectamente tu rostro.
           </p>
@@ -31,7 +32,7 @@ export default function Introduccion() {
               Corrección de pestañas
             </HashLink>
           </p>
-        </div>
+        </Reveal>
 
       </div>
     </section>

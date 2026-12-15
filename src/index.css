@@ -11,7 +11,7 @@
   --color-abrow-nude: #f9f2ee;      /* ui-brand-color */
   --color-abrow-footer: #f2e6e0;    /* fondo footer rgb(242,230,224) */
   --color-abrow-dark: #673231;      /* ui-dark-shade-color */
-  --color-abrow-muted: #9b7675;     /* ui-dark-accent-color */
+  --color-abrow-muted: #876260;     /* ui-dark-accent-color */
   --color-abrow-text: #ae9b99;      /* texto de cuerpo atenuado */
   --color-abrow-darkbg: #47231f;    /* fondo sección oscura (Delivering Exceptional / galería) */
   --color-abrow-darkbg2: #3d1d1c;   /* fondo stats/testimonios */
@@ -31,4 +31,31 @@ body {
 h1, h2, h3 {
   font-family: var(--font-serif);
   font-weight: 400;
+}
+
+/* Entrada suave usada por modales y elementos que aparecen (antes no estaba definida) */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Desplazamiento suave para los enlaces internos */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Selección de texto con los colores de la marca */
+::selection {
+  background: var(--color-abrow-dark);
+  color: var(--color-abrow-cream);
+}
+
+/* Foco visible y elegante para navegación con teclado */
+:focus-visible {
+  outline: 2px solid var(--color-abrow-muted);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

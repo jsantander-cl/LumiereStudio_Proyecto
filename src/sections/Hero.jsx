@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { useState, useEffect } from 'react';
 
 function Hero() {
@@ -75,7 +76,12 @@ function Hero() {
             
             {/* Bloque de Textos */}
             <div className="w-full text-center md:text-left order-1 md:order-1 pt-2 md:pt-0 max-w-2xl">
-              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white leading-[1.15] drop-shadow-lg">
+              <motion.h1
+                initial={{ opacity: 0, y: 30, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
+                className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white leading-[1.15] drop-shadow-lg"
+              >
                 Lumiere Studio:
                 <span className="md:hidden">{' '}</span>
                 <span className="hidden md:inline"><br /></span>
@@ -85,10 +91,15 @@ function Hero() {
                 <span className="italic text-[#f5e6e0] font-normal"> de Transformar tu </span>
                 <br className="hidden md:inline" />
                 Mirada
-              </h1>
+              </motion.h1>
 
               {/* Redes sociales solo visibles en desktop en su posición original */}
-              <div className="hidden md:flex flex-wrap justify-start gap-6 mt-8">
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.8 }}
+                className="hidden md:flex flex-wrap justify-start gap-6 mt-8"
+              >
                 {redes.map((red) => (
                   <a
                     key={red.nombre}
@@ -100,12 +111,15 @@ function Hero() {
                     {red.nombre}
                   </a>
                 ))}
-              </div>
+              </motion.div>
             </div>
 
             {/* LOGO LUMIERE (Visible en desktop, oculto en mobile) */}
             <div className="hidden md:flex items-center justify-center order-2 w-[160px] sm:w-[220px] md:w-[320px] lg:w-[400px] aspect-square pointer-events-none justify-self-center">
-              <img 
+              <motion.img 
+                initial={{ opacity: 0, scale: 0.92 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
                 src="/img/logolumiere.png" 
                 alt="Lumiere Logo Sombra" 
                 className="w-full h-full object-contain drop-shadow-2xl"

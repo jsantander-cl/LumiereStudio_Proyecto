@@ -64,7 +64,7 @@ export default function Footer() {
               Lumiere
             </Link>
 
-            <p className="font-sans text-xs text-[var(--color-abrow-muted)] max-w-xs leading-snug">
+            <p className="font-sans text-[13px] md:text-sm text-[var(--color-abrow-muted)] max-w-xs leading-relaxed">
               Somos un acogedor estudio de belleza en la ciudad de Antofagasta. Transformamos tu imagen cambiando tu mirada.
             </p>
 
@@ -85,7 +85,7 @@ export default function Footer() {
             </div>
 
             {/* Enlaces de navegación rápida (visibles en mobile debajo de las redes) */}
-            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 font-sans text-xs text-[var(--color-abrow-muted)] pt-1 md:hidden">
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 font-sans text-[13px] text-[var(--color-abrow-muted)] pt-1 md:hidden">
               {enlaces.map((enlace) => (
                 <li key={enlace.label}>
                   <HashLink smooth to={enlace.href} className="hover:text-[var(--color-abrow-dark)] transition-colors">
@@ -107,7 +107,7 @@ export default function Footer() {
               Horario de atención
             </h5>
             <div className="w-7 h-[2px] bg-[var(--color-abrow-dark)]" />
-            <p className="font-sans text-xs text-[var(--color-abrow-muted)] leading-relaxed pt-0.5">
+            <p className="font-sans text-[13px] md:text-sm text-[var(--color-abrow-muted)] leading-relaxed pt-0.5">
               Lunes a Viernes: 09:00 - 20:00
               <br />
               Sábado: 09:00 - 18:00
@@ -122,7 +122,7 @@ export default function Footer() {
               Contacto
             </h5>
             <div className="w-7 h-[2px] bg-[var(--color-abrow-dark)] md:ml-auto" />
-            <p className="font-sans text-xs text-[var(--color-abrow-muted)] leading-relaxed pt-0.5">
+            <p className="font-sans text-[13px] md:text-sm text-[var(--color-abrow-muted)] leading-relaxed pt-0.5">
               +56 (9) 630 66 110
               <br />
               Oficina Solferino #236
@@ -134,7 +134,7 @@ export default function Footer() {
 
         {/* Enlaces de navegación visibles solo en Desktop */}
         <div className="hidden md:flex justify-center pt-1">
-          <ul className="flex flex-wrap justify-center gap-x-8 font-sans text-xs text-[var(--color-abrow-muted)]">
+          <ul className="flex flex-wrap justify-center gap-x-8 font-sans text-[13px] tracking-wide text-[var(--color-abrow-muted)]">
             {enlaces.map((enlace) => (
               <li key={enlace.label}>
                 <HashLink smooth to={enlace.href} className="hover:text-[var(--color-abrow-dark)] transition-colors">

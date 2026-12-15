@@ -1,3 +1,4 @@
+import { Reveal } from '../components/ui/Reveal';
 import { useState } from 'react';
 
 export default function Beneficios() {
@@ -7,7 +8,7 @@ export default function Beneficios() {
     <section className="bg-[var(--color-abrow-cream)] py-16 px-6 md:px-12 lg:px-24 select-none">
       <div className="max-w-7xl mx-auto space-y-12 flex flex-col items-center">
         {/* Contenedor del video con altura ajustada y más elegante en desktop */}
-        <div className="relative w-full max-w-5xl h-[320px] sm:h-[400px] md:h-[450px] lg:h-[480px] overflow-hidden rounded-lg shadow-lg bg-black">
+        <Reveal desde="escala" duracion={1} className="relative w-full max-w-5xl h-[320px] sm:h-[400px] md:h-[450px] lg:h-[480px] overflow-hidden rounded-lg shadow-lg bg-black">
           {reproducir ? (
             <iframe
               className="w-full h-full"
@@ -45,7 +46,7 @@ export default function Beneficios() {
               </div>
             </div>
           )}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

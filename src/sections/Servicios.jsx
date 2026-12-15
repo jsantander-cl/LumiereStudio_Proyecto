@@ -1,16 +1,17 @@
+import { Reveal } from '../components/ui/Reveal';
 import { Link } from 'react-router-dom';
 
 const FilaClase = ({ imagen, precio, fecha, titulo, descripcion, inverso, disponible = true }) => (
-  <div className={`flex flex-col ${inverso ? 'lg:flex-row-reverse' : 'lg:flex-row'} w-full items-stretch`}>
-    <div className="w-full lg:w-1/2">
-      <img src={imagen} alt={titulo} className="w-full h-full object-cover min-h-[300px] lg:min-h-[380px]" />
+  <div className={`group flex flex-col ${inverso ? 'lg:flex-row-reverse' : 'lg:flex-row'} w-full items-stretch`}>
+    <div className="w-full lg:w-1/2 overflow-hidden">
+      <img src={imagen} alt={titulo} className="w-full h-full object-cover min-h-[300px] lg:min-h-[380px] group-hover:scale-105 transition-transform duration-[1200ms] ease-out" />
     </div>
-    <div className="w-full lg:w-1/2 bg-[var(--color-abrow-nude)]/40 flex flex-col justify-center items-start p-8 md:p-14 space-y-4">
+    <Reveal desde={inverso ? 'izquierda' : 'derecha'} className="w-full lg:w-1/2 bg-[var(--color-abrow-nude)]/40 flex flex-col justify-center items-start p-8 md:p-14 space-y-4">
       <span className="font-sans text-xs text-[var(--color-abrow-muted)] font-medium">
         {precio} | <span className="italic">{fecha}</span>
       </span>
       <h3 className="font-serif text-2xl text-[var(--color-abrow-dark)]">{titulo}</h3>
-      <p className="font-sans text-xs text-[var(--color-abrow-muted)] leading-relaxed">{descripcion}</p>
+      <p className="font-sans text-sm text-[var(--color-abrow-muted)] leading-relaxed">{descripcion}</p>
       
       {disponible ? (
         <Link 
@@ -27,7 +28,7 @@ const FilaClase = ({ imagen, precio, fecha, titulo, descripcion, inverso, dispon
           CUPOS AGOTADOS
         </button>
       )}
-    </div>
+    </Reveal>
   </div>
 );
 
@@ -37,17 +38,17 @@ export default function Servicios() {
       <div className="max-w-7xl mx-auto space-y-12">
         
         {/* Encabezado */}
-        <div className="text-center space-y-2">
+        <Reveal className="text-center space-y-2">
           <h2 className="font-serif text-3xl md:text-4xl text-[var(--color-abrow-dark)]">
             Visita Nuestra Sección <span className="italic text-[var(--color-abrow-muted)] font-normal">de próximas</span> Master Classes
           </h2>
           <span className="block font-sans text-[10px] tracking-[0.2em] text-[var(--color-abrow-muted)] uppercase font-semibold">
             Master Classes
           </span>
-        </div>
+        </Reveal>
 
         {/* Filas en Zigzag */}
-        <div className="max-w-5xl mx-auto space-y-0 shadow-sm overflow-hidden">
+        <Reveal desde="fundido" duracion={1.1} className="max-w-5xl mx-auto space-y-0 shadow-sm overflow-hidden">
           <FilaClase 
             inverso={false}
             imagen="/img/INSTA3.webp"
@@ -66,7 +67,7 @@ export default function Servicios() {
             descripcion="Este taller de un día te enseñará todos los fundamentos del microblading, desde una descripción detallada de la técnica hasta las últimas tendencias en microblading de cejas."
             disponible={true}
           />
-        </div>
+        </Reveal>
 
       </div>
     </section>

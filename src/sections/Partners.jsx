@@ -1,3 +1,4 @@
+import { Reveal } from '../components/ui/Reveal';
 import { useRef, useEffect } from 'react';
 
 const marcasOriginales = [
@@ -49,9 +50,9 @@ export default function Partners() {
   return (
     <section className="bg-white py-10 md:py-14 px-6 md:px-12 lg:px-24 select-none w-full overflow-hidden">
       <div className="max-w-7xl mx-auto text-center space-y-6">
-        <p className="font-sans text-xs md:text-sm text-[var(--color-abrow-muted)] max-w-xl mx-auto leading-relaxed">
+        <Reveal as="p" className="font-sans text-sm md:text-[15px] text-[var(--color-abrow-muted)] max-w-xl mx-auto leading-relaxed">
           Trabajamos con las mejores <span className="italic underline underline-offset-4">marcas</span> del mercado para ofrecer a nuestros clientes los mejores productos.
-        </p>
+        </Reveal>
 
         <div className="relative flex items-center justify-center w-full">
           {/* Botón Izquierda */}

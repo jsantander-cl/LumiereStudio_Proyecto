@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Reveal } from '../components/ui/Reveal';
 
 const testimonios = [
   {
@@ -26,9 +28,17 @@ export default function Galeria() {
     setIndiceActual((prev) => (prev === testimonios.length - 1 ? 0 : prev + 1));
   };
 
+  // Avance automático cada 8 s; se reinicia cuando la persona navega manualmente
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setIndiceActual((prev) => (prev === testimonios.length - 1 ? 0 : prev + 1));
+    }, 8000);
+    return () => clearTimeout(id);
+  }, [indiceActual]);
+
   return (
     <section className="bg-[var(--color-abrow-darkbg2)] text-white py-16 px-6 md:px-12 lg:px-24 border-t border-b border-white/5">
-      <div className="max-w-4xl mx-auto flex flex-col items-center text-center space-y-6">
+      <Reveal className="max-w-4xl mx-auto flex flex-col items-center text-center space-y-6">
         
         {/* Comillas decorativas */}
         <span className="font-serif text-5xl text-white/30 leading-none select-none">
@@ -47,14 +57,23 @@ export default function Galeria() {
           </button>
 
           {/* Texto y Usuario */}
-          <div className="space-y-4 animate-[fadeIn_0.3s_ease-in-out]">
-            <p className="font-serif italic text-base md:text-lg leading-relaxed text-white/90 max-w-2xl">
-              "{testimonios[indiceActual].texto}"
-            </p>
-            <span className="block font-sans text-xs tracking-widest text-white/60 uppercase font-medium">
-              {testimonios[indiceActual].usuario}
-            </span>
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={indiceActual}
+              initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -12, filter: 'blur(4px)' }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-4"
+            >
+              <p className="font-serif italic text-lg md:text-xl leading-relaxed text-white/90 max-w-2xl">
+                "{testimonios[indiceActual].texto}"
+              </p>
+              <span className="block font-sans text-xs tracking-widest text-white/60 uppercase font-medium">
+                {testimonios[indiceActual].usuario}
+              </span>
+            </motion.div>
+          </AnimatePresence>
 
           {/* Botón Flecha Derecha */}
           <button
@@ -82,7 +101,7 @@ export default function Galeria() {
           ))}
         </div>
 
-      </div>
+      </Reveal>
     </section>
   );
 }

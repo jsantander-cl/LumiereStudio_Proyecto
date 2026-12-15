@@ -1,15 +1,17 @@
+import { Reveal, RevealGroup, RevealItem } from '../components/ui/Reveal';
 import { useState } from 'react';
 
 const ArticuloItem = ({ imagen, fechaCategoria, titulo, extracto, textoCompleto }) => {
   const [expandido, setExpandido] = useState(false);
 
   return (
-    <div className="flex flex-col items-start space-y-3">
+    <RevealItem className="group flex flex-col items-start space-y-3">
       <div className="w-full aspect-[4/3] overflow-hidden">
         <img 
           src={imagen} 
           alt={titulo} 
-          className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" 
+          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[900ms] ease-out" 
         />
       </div>
       
@@ -17,11 +19,11 @@ const ArticuloItem = ({ imagen, fechaCategoria, titulo, extracto, textoCompleto 
         {fechaCategoria}
       </span>
       
-      <h3 className="font-serif text-lg text-[var(--color-abrow-dark)] leading-snug">
+      <h3 className="font-serif text-xl text-[var(--color-abrow-dark)] leading-snug group-hover:text-[var(--color-abrow-muted)] transition-colors duration-300">
         {titulo}
       </h3>
       
-      <p className="font-sans text-sm text-[var(--color-abrow-muted)]/80 leading-relaxed whitespace-pre-line">
+      <p className="font-sans text-sm text-[var(--color-abrow-muted)] leading-relaxed whitespace-pre-line">
         {expandido ? textoCompleto : extracto}
       </p>
 
@@ -31,7 +33,7 @@ const ArticuloItem = ({ imagen, fechaCategoria, titulo, extracto, textoCompleto 
       >
         {expandido ? 'OCULTAR' : 'LEER'}
       </button>
-    </div>
+    </RevealItem>
   );
 };
 
@@ -40,16 +42,16 @@ export default function Blog() {
     <section className="bg-[var(--color-abrow-cream)] py-20 px-6 md:px-12 lg:px-24">
       <div className="max-w-7xl mx-auto space-y-12">
         
-        <div className="text-center space-y-2">
+        <Reveal className="text-center space-y-2">
           <h2 className="font-serif text-3xl md:text-4xl text-[var(--color-abrow-dark)]">
             Nuestras Noticias & <span className="italic text-[var(--color-abrow-muted)] font-normal">Artículos</span>
           </h2>
           <span className="block font-sans text-[10px] tracking-[0.2em] text-[var(--color-abrow-muted)] uppercase font-semibold">
             TODO SOBRE BELLEZA
           </span>
-        </div>
+        </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <RevealGroup escalonado={0.15} className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <ArticuloItem 
             imagen="/img/BLOG 1.webp"
             fechaCategoria="12 FEB 2026 | CONSEJOS"
@@ -71,7 +73,7 @@ export default function Blog() {
             extracto="El microblading es una técnica de tatuaje de cejas semipermanente que se utiliza para crear la apariencia de vellos. El microblading es una forma de tatuaje..."
             textoCompleto={`El microblading es una técnica de pigmentación semipermanente que se utiliza para crear la apariencia de vellos finos y naturales en las áreas donde faltan o donde se busca más densidad.\n\nA diferencia del tatuaje tradicional, el pigmento se deposita en la capa epidérmica superficial mediante plumas de microagujas ultra finas, logrando un trazo nítido y nada artificial.\n\nEs la solución ideal para quienes buscan simplificar su rutina diaria de maquillaje y lucir unas cejas impecables, simétricas y definidas desde el momento en que despiertan.`}
           />
-        </div>
+        </RevealGroup>
 
       </div>
     </section>
