@@ -272,7 +272,7 @@ export default function Agenda() {
           Reserva tu hora
         </h1>
         <p className="text-[var(--color-abrow-muted)] text-sm">
-          Lunes a viernes, 08:00 a 19:00
+          Lunes a viernes, 09:00 a 20:00
         </p>
       </div>
 
